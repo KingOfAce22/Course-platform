@@ -1,0 +1,14 @@
+
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+
+app:
+  file:
+    upload-dir: /var/lib/course-platform/uploads/courses
