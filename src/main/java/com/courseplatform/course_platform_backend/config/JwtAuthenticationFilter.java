@@ -1,3 +1,4 @@
+
 package com.courseplatform.course_platform_backend.config;
 
 import com.courseplatform.course_platform_backend.service.JwtService;
@@ -6,6 +7,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -22,6 +24,22 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     public JwtAuthenticationFilter(JwtService jwtService) {
         this.jwtService = jwtService;
+    }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+
+        String path = request.getServletPath();
+
+        return request.getMethod().equals(HttpMethod.OPTIONS.name())
+                || (
+                request.getMethod().equals(HttpMethod.POST.name())
+                        && (
+                        path.equals("/api/auth/login")
+                                || path.equals("/api/auth/register")
+                                || path.equals("/api/contact")
+                )
+        );
     }
 
     @Override
@@ -46,6 +64,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     .getAuthentication() == null) {
 
                 Claims claims = jwtService.extractClaims(token);
+
                 String email = claims.getSubject();
                 String role = claims.get("role", String.class);
 
@@ -53,12 +72,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         new UsernamePasswordAuthenticationToken(
                                 email,
                                 null,
-                                List.of(new SimpleGrantedAuthority("ROLE_" + role))
+                                List.of(
+                                        new SimpleGrantedAuthority("ROLE_" + role)
+                                )
                         );
 
                 SecurityContextHolder.getContext()
                         .setAuthentication(authentication);
             }
+
         } catch (Exception exception) {
             SecurityContextHolder.clearContext();
         }

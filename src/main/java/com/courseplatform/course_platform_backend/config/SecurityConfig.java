@@ -20,8 +20,7 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    public SecurityConfig(
-            JwtAuthenticationFilter jwtAuthenticationFilter) {
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
 
@@ -38,11 +37,12 @@ public class SecurityConfig {
         );
 
         configuration.setAllowedMethods(
-                List.of("GET", "POST", "PUT", "PATCH",
-                        "DELETE", "OPTIONS"));
+                List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+        );
 
         configuration.setAllowedHeaders(
-                List.of("Authorization", "Content-Type", "Accept"));
+                List.of("Authorization", "Content-Type", "Accept")
+        );
 
         configuration.setAllowCredentials(true);
 
@@ -63,51 +63,71 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable())
-                .sessionManagement(session ->
-                        session.sessionCreationPolicy(
-                                SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.OPTIONS, "/**")
-                        .permitAll()
 
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                )
+
+                .authorizeHttpRequests(auth -> auth
+
+                        // Allow CORS preflight requests
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                        // Public authentication endpoints
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/auth/register",
-                                "/api/auth/login")
-                        .permitAll()
+                                "/api/auth/login"
+                        ).permitAll()
 
+                        // Public contact form endpoint
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/contact"
+                        ).permitAll()
+
+                        // Public course endpoints
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/courses",
-                                "/api/courses/**")
-                        .permitAll()
+                                "/api/courses/**"
+                        ).permitAll()
+
+                        // Admin-only course operations
+                        .requestMatchers(
+                                HttpMethod.POST, "/api/courses"
+                        ).hasRole("ADMIN")
 
                         .requestMatchers(
-                                HttpMethod.POST, "/api/courses")
-                        .hasRole("ADMIN")
+                                HttpMethod.PUT, "/api/courses/**"
+                        ).hasRole("ADMIN")
 
                         .requestMatchers(
-                                HttpMethod.PUT, "/api/courses/**")
-                        .hasRole("ADMIN")
+                                HttpMethod.DELETE, "/api/courses/**"
+                        ).hasRole("ADMIN")
 
                         .requestMatchers(
-                                HttpMethod.DELETE, "/api/courses/**")
-                        .hasRole("ADMIN")
+                                HttpMethod.POST, "/api/courses/*/pdf"
+                        ).hasRole("ADMIN")
 
                         .requestMatchers(
-                                HttpMethod.POST, "/api/courses/*/pdf")
-                        .hasRole("ADMIN")
+                                HttpMethod.GET,
+                                "/api/admin/transactions",
+                                "/api/admin/transactions/**"
+                        ).hasRole("ADMIN")
 
+                        // Authenticated endpoints
                         .requestMatchers(
                                 "/api/payments/**",
-                                "/api/my-courses/**")
-                        .authenticated()
+                                "/api/my-courses/**"
+                        ).authenticated()
 
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(
                         jwtAuthenticationFilter,
-                        UsernamePasswordAuthenticationFilter.class);
+                        UsernamePasswordAuthenticationFilter.class
+                );
 
         return http.build();
     }

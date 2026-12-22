@@ -31,6 +31,20 @@ public class PurchaseController {
             @PathVariable Long courseId,
             Authentication authentication) {
 
+        System.out.println("========== PAYMENT DEBUG ==========");
+        System.out.println("Authentication: " + authentication);
+        System.out.println("Authenticated: " +
+                (authentication != null && authentication.isAuthenticated()));
+
+        if (authentication != null) {
+            System.out.println("Username: " + authentication.getName());
+            System.out.println("Authorities: " + authentication.getAuthorities());
+        }
+
+        System.out.println("Course ID: " + courseId);
+        System.out.println("===================================");
+
+
         CreateOrderResponse response = purchaseService.createOrder(
                 authentication.getName(), courseId);
 

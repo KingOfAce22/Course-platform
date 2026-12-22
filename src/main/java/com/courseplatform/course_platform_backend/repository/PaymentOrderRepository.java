@@ -1,3 +1,4 @@
+
 package com.courseplatform.course_platform_backend.repository;
 
 import com.courseplatform.course_platform_backend.entity.PaymentOrder;
@@ -9,11 +10,9 @@ import java.util.Optional;
 public interface PaymentOrderRepository
         extends JpaRepository<PaymentOrder, Long> {
 
-    Optional<PaymentOrder> findByRazorpayOrderId(
-            String razorpayOrderId
-    );
+    Optional<PaymentOrder> findByRazorpayOrderId(String razorpayOrderId);
 
-    List<PaymentOrder> findAllByUser_EmailOrderByCreatedAtDesc(
-            String email
-    );
+    List<PaymentOrder> findAllByOrderByCreatedAtDesc();
+
+    List<PaymentOrder> findAllByUser_EmailOrderByCreatedAtDesc(String email);
 }
